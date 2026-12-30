@@ -10,6 +10,29 @@
 
 先查看 [SKILL.md](SKILL.md) 和 [對比計算程式](scripts/contrast.py)。依使用環境選一種方式，保留整個資料夾結構。
 
+### Claude 網頁版與桌面版
+
+1. 在 GitHub 選 **Code → Download ZIP**，解壓縮後把 `problem-definition-main` 改名為 `problem-definition`。先確認打開這個資料夾就看得到 [SKILL.md](SKILL.md)。
+2. 重新壓縮整個 `problem-definition` 資料夾。壓縮檔內應該只有一層同名外框，主檔路徑為 `problem-definition/SKILL.md`。單純修改 ZIP 檔名不會改變內部結構。
+3. 到 **Settings → Capabilities** 開啟 **Code execution and file creation**（新版稱 **Create and edit files**）。團隊帳號也需要工作區允許使用 Skills。
+4. 開啟 [Plugins](https://claude.ai/plugins)，點 **Add → Upload plugin** 並上傳重新打包的 ZIP。若側欄仍顯示 **Customize**，選 **Customize → Skills → ＋ → Create skill → Upload a skill**。
+5. 確認已啟用後，在新對話貼上「請使用 problem-definition，幫我規劃一款室友分工 App。一次只問一題並附建議答案。」回覆「好」測試是否進入下一題。
+
+### Claude Code
+
+在 macOS 或 Linux 終端機執行以下指令，安裝到本機個人目錄。
+
+```sh
+mkdir -p "$HOME/.claude/skills"
+git clone https://github.com/eleanorewu/problem-definition.git "$HOME/.claude/skills/problem-definition"
+```
+
+只想在單一專案使用時，改放到專案的 `.claude/skills/problem-definition/`。在 Claude Code 輸入 `/problem-definition 我想改善手機上的文章閱讀體驗`。下方範例中的 `$problem-definition` 是 Codex 寫法，請改用斜線指令。
+
+Claude 使用 [SKILL.md](SKILL.md) 與配套資料。介面圖示和預設提示依平台而異。要搜尋公開作品，需有可用的網路搜尋工具。若來源需登入，可能只能提供部分參考。
+
+[Claude 安裝說明](https://support.claude.com/en/articles/12512180-use-skills-in-claude) · [ZIP 結構](https://support.claude.com/en/articles/12512198-how-to-create-custom-skills) · [Claude Code 文件](https://code.claude.com/docs/en/skills)
+
 ### Codex 個人安裝
 
 在 macOS 或 Linux 終端機執行以下指令。需要 Git。
