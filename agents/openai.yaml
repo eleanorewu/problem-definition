@@ -1,0 +1,13 @@
+interface:
+  display_name: Problem Definition｜產品問題定義與設計方向
+  short_description: 逐題釐清需求，依 CI 或參考圖提案 UI 配色，並排比較原創畫面
+  default_prompt: 請使用 $problem-definition 引導我從零定義產品問題，每次只問一題並附建議答案，依 CI 或風格參考提出配色，收斂後再用原創示意圖比較設計方向。
+  icon_small: assets/icon.svg
+  icon_large: assets/icon.svg
+policy:
+  products:
+  - chatgpt
+  - codex
+  - api
+  - atlas
+  allow_implicit_invocation: true
