@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>產品需求定義文件｜{{產品名稱}}</title>
+<style>
+:root{
+  /* 文件本身維持黑灰白，讓架構圖、色票與設計畫面成為焦點 */
+  --text:#111111;--muted:#595959;--bg:#ffffff;--subtle:#f5f5f5;--line:#d4d4d4;
+  /* 架構圖顏色：有品牌色時替換這一組，並確認文字對比至少 4.5:1 */
+  --map-root:#333333;--map-root-text:#ffffff;--map-main:#e8e8e8;--map-main-text:#111111;--map-line:#a3a3a3;--map-common:#f5f5f5;
+  /* 色票：每個 Token 一個變數，例如 --c-primary-500 */
+  --c-example:#767676;
+  --font:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;
+  --fs-sm:.875rem;--fs-table:.9375rem;--fs-md:1rem;--fs-lg:1.125rem;--fs-xl:1.5rem;
+  --fs-title:clamp(1.75rem,1.3rem + 2vw,2.5rem);--fs-state:clamp(1.25rem,1rem + 1.2vw,1.625rem);
+  --s0:.25rem;--s1:.5rem;--s2:1rem;--s3:1.5rem;--s4:2.5rem;--s5:4rem;
+  --page:70rem;--read:46rem;--table-min:44rem;--label:11rem;--radius:.75rem;--rule:1px;--rule-strong:2px;--swatch:1.4em;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:var(--fs-md)/1.8 var(--font)}
+main{max-width:var(--page);margin:0 auto;padding:var(--s5) var(--s3)}
+h1,h2,h3,p,ul,ol,figure{margin:0}
+h1{font-size:var(--fs-title);line-height:1.35}
+h2{font-size:var(--fs-xl);line-height:1.45;margin-bottom:var(--s2)}
+h3{font-size:var(--fs-lg);line-height:1.5;margin:var(--s4) 0 var(--s1)}
+p,section>ul,section>ol{max-width:var(--read)}
+ul,ol{padding-left:1.3em}li+li{margin-top:var(--s0)}
+a{color:inherit;text-underline-offset:.2em}
+img{display:block;max-width:100%;border:var(--rule) solid var(--line)}
+small,.meta,figcaption{font-size:var(--fs-sm);color:var(--muted)}
+section{margin-top:var(--s5)}
+.sitemap+p{margin-top:var(--s3)}
+.state{max-width:none;padding:var(--s3);background:var(--subtle);font-size:var(--fs-state);font-weight:700;line-height:1.7}
+.table{overflow-x:auto;margin-top:var(--s2)}
+table{width:100%;min-width:var(--table-min);border-collapse:collapse;border-top:var(--rule-strong) solid var(--text);font-size:var(--fs-table);line-height:1.7}
+th,td{padding:.75rem .75rem .75rem 0;text-align:left;vertical-align:top;border-bottom:var(--rule) solid var(--line)}
+thead th{font-size:var(--fs-sm);color:var(--muted);white-space:nowrap}
+tbody th{width:var(--label)}
+.sum th,.sum td{font-weight:700;border-top:var(--rule-strong) solid var(--text)}
+.tag{display:inline-block;padding:0 .4rem;border:var(--rule) solid var(--muted);color:var(--muted);font-size:var(--fs-sm);font-weight:400;line-height:1.6;white-space:nowrap}
+.sw{display:inline-block;width:var(--swatch);height:var(--swatch);margin-right:.5em;border:var(--rule) solid var(--line);border-radius:var(--s0);vertical-align:-.3em}
+.shots{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr));gap:var(--s2);margin-top:var(--s2);align-items:start}
+.sw,.sitemap *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+
+/* 架構圖：用 HTML 清單而不用圖片，方便修改文字，也能被螢幕閱讀器讀取 */
+.sitemap{margin-top:var(--s3);font-size:var(--fs-table);line-height:1.5}
+.sitemap ul{margin:0;padding:0;list-style:none}.sitemap li{margin:0}
+.sitemap .legend{display:flex;flex-wrap:wrap;justify-content:center;gap:var(--s2);margin-bottom:var(--s3)}
+.node{display:block;padding:var(--s1) var(--s2);border:var(--rule) solid var(--map-line);border-radius:var(--radius);background:var(--bg)}
+.node.main{border-color:var(--map-main);background:var(--map-main);color:var(--map-main-text);font-weight:700;text-align:center}
+.node.root{width:fit-content;min-width:var(--label);margin:0 auto;border-color:var(--map-root);background:var(--map-root);color:var(--map-root-text);font-weight:700;text-align:center}
+.node.ext{border-style:dashed}.node.ext::after{content:" ↗"}
+.node.common{border-color:var(--map-common);background:var(--map-common);font-weight:700}
+.sitemap .branches{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);margin-top:var(--s3);position:relative}
+.branches::before{content:"";position:absolute;left:50%;top:calc(var(--s3)*-1);height:var(--s3);border-left:var(--rule-strong) solid var(--map-line)}
+.branch{position:relative;padding:var(--s3) var(--s0) 0}
+.branch::before{content:"";position:absolute;top:0;left:0;right:0;border-top:var(--rule-strong) solid var(--map-line)}
+.branch:first-child::before{left:50%}.branch:last-child::before{right:50%}
+.branch::after{content:"";position:absolute;top:0;left:50%;height:var(--s3);border-left:var(--rule-strong) solid var(--map-line)}
+.branch>ul{margin:var(--s1) 0 0 var(--s1);padding-left:var(--s1);border-left:var(--rule-strong) solid var(--map-line)}
+.branch>ul>li+li{margin-top:var(--s1)}
+.group{padding-top:var(--s1);font-weight:700}
+.sitemap .common-row{display:flex;flex-wrap:wrap;justify-content:center;gap:var(--s1);margin-top:var(--s4)}
+
+@media(max-width:46rem){
+  main{padding:var(--s4) var(--s2)}
+  /* 窄螢幕改為上下排列，橫向連接線會失去意義，所以隱藏 */
+  .sitemap .branches{grid-auto-flow:row;gap:var(--s3)}
+  .branch{padding:0}.branch::before,.branch::after,.branches::before{display:none}
+}
+@media print{
+  main{max-width:none;padding:0}section{margin-top:var(--s4)}
+  tr,.shots,.state,.sitemap{break-inside:avoid}h2,h3{break-after:avoid}
+  .table{overflow:visible}table{min-width:0}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <h1>產品需求定義文件</h1>
+  <p class="meta">{{產品名稱與範圍}}｜{{YYYY 年 M 月 D 日}}整理｜標示「假設」的內容尚無數據或訪談支持</p>
+</header>
+
+<section>
+  <h2>1. 問題與設計目標</h2>
+  <p class="state">{{誰在什麼情境想做什麼，遇到什麼阻礙，造成什麼影響}} <span class="tag">假設</span></p>
+  <div class="table"><table><tbody>
+    <tr><th scope="row">使用者</th><td>{{主要客群；次要客群}} <span class="tag">假設</span></td></tr>
+    <tr><th scope="row">主要情境</th><td>{{最常發生的情境}}</td></tr>
+    <tr><th scope="row">次要情境</th><td>{{次要情境}}</td></tr>
+    <tr><th scope="row">核心問題</th><td><ul><li>{{使用者遇到的狀況}}</li></ul></td></tr>
+    <tr><th scope="row">設計目標</th><td><ul><li>{{使用者目標}}</li><li>商業目標：{{商業目標}}</li></ul></td></tr>
+  </tbody></table></div>
+  <h3>成功指標</h3>
+  <p>{{現有數據狀況；沒有數據時說明取得後再訂目標值}}</p>
+  <div class="table"><table>
+    <thead><tr><th scope="col">指標</th><th scope="col">用來判斷</th><th scope="col">資料來源與目前狀態</th></tr></thead>
+    <tbody><tr><th scope="row">{{指標}}</th><td>{{判斷什麼}}</td><td>{{來源；狀態}}</td></tr></tbody>
+  </table></div>
+</section>
+
+<section>
+  <h2>2. 產品設計方向</h2>
+  <p>{{產品定位}}</p>
+  <h3>設計原則</h3>
+  <div class="table"><table>
+    <thead><tr><th scope="col">設計原則</th><th scope="col">該做</th><th scope="col">避免</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">1. {{原則}}</th><td>{{具體做法}}</td><td>{{具體反例}}</td></tr>
+      <tr><th scope="row">2. {{原則}}</th><td>{{具體做法}}</td><td>{{具體反例}}</td></tr>
+      <tr><th scope="row">3. {{原則}}</th><td>{{具體做法}}</td><td>{{具體反例}}</td></tr>
+    </tbody>
+  </table></div>
+  <h3>設計邊界</h3>
+  <ul><li><strong>不可變動：</strong>{{項目}}</li><li><strong>暫不新增：</strong>{{項目}}</li></ul>
+  <!-- 選用：只有醫療、金融、法律等內容才保留 -->
+  <h3>專業內容審閱</h3>
+  <div class="table"><table>
+    <thead><tr><th scope="col">項目</th><th scope="col">建議做法</th><th scope="col">目前狀態</th></tr></thead>
+    <tbody><tr><th scope="row">{{審閱者／更新頻率／頁面標示／免責說明}}</th><td>{{做法}}</td><td>{{狀態}}</td></tr></tbody>
+  </table></div>
+</section>
+
+<section>
+  <!-- 全新產品：標題、表頭與節點名稱依 references/document.md「判斷文件類型」改寫 -->
+  <h2>3. 網站架構優化</h2>
+  <p>{{收斂結果與分類原則}}</p>
+  <h3>主選單調整</h3>
+  <div class="table"><table>
+    <thead><tr><th scope="col">現有主選單</th><th scope="col">調整</th><th scope="col">理由</th></tr></thead>
+    <tbody><tr><th scope="row">{{項目}}</th><td>{{保留／合併／移除}}</td><td>{{理由}}</td></tr></tbody>
+  </table></div>
+  <h3>優化後架構</h3>
+  <div class="sitemap">
+    <ul class="legend" aria-label="圖例">
+      <li><span class="node main">主選單</span></li><li><span class="node">站內頁面</span></li><li><span class="node ext">外部連結</span></li><li><span class="node common">全站共通</span></li>
+    </ul>
+    <span class="node root">首頁</span>
+    <!-- 每個主選單一個 .branch；6 個以內最清楚 -->
+    <ul class="branches">
+      <li class="branch"><span class="node main">{{主選單}}</span>
+        <ul><li class="group">{{分組，可省略}}</li><li><span class="node">{{頁面}}</span></li><li><span class="node ext">{{外部連結}}</span></li></ul>
+      </li>
+      <li class="branch"><span class="node main">{{主選單}}</span>
+        <ul><li><span class="node">{{頁面}}</span></li></ul>
+      </li>
+    </ul>
+    <ul class="common-row"><li><span class="node common">Header</span></li><li><span class="node">{{搜尋／登入等}}</span></li></ul>
+  </div>
+  <h3>核心流程</h3>
+  <ol><li>{{步驟}}</li></ol>
+</section>
+
+<section>
+  <h2>4. 優化項目</h2>
+  <p>{{現況來源；排序是否有數據支持}}</p>
+  <!-- 第二、第三優先沿用同一個結構 -->
+  <h3>第一優先：{{目的}}</h3>
+  <div class="table"><table>
+    <thead><tr><th scope="col">項目</th><th scope="col">現況問題</th><th scope="col">優化做法</th><th scope="col">驗收條件</th></tr></thead>
+    <tbody><tr><th scope="row">{{項目}}</th><td>{{問題}}</td><td>{{做法}}</td><td>{{可檢查的條件}}</td></tr></tbody>
+  </table></div>
+  <!-- 選用：商業目標或需要分開上線的功能 -->
+  <h3>獨立階段：{{功能}}</h3>
+  <p>{{為什麼獨立、何時開始}}</p>
+  <div class="table"><table>
+    <thead><tr><th scope="col">項目</th><th scope="col">規格</th></tr></thead>
+    <tbody><tr><th scope="row">{{規則／例外／隱私同意／驗收條件}}</th><td>{{規格}}</td></tr></tbody>
+  </table></div>
+</section>
+
+<section>
+  <h2>5. 關鍵頁面設計重點</h2>
+  <!-- 每個關鍵頁面重複這一組，共 2–4 頁 -->
+  <h3>{{頁面名稱}}</h3>
+  <p><strong>頁面任務：</strong>{{一句話}}</p>
+  <div class="table"><table>
+    <thead><tr><th scope="col">區塊</th><th scope="col">設計重點</th></tr></thead>
+    <tbody><tr><th scope="row">{{區塊}}</th><td>{{重點}}</td></tr><tr><th scope="row">手機版</th><td>{{重點}}</td></tr></tbody>
+  </table></div>
+  <!-- 選用：設計畫面，圖片以 base64 內嵌 -->
+  <figure><div class="shots"><img src="{{base64 圖片}}" alt="{{畫面內容}}"></div><figcaption>{{目前設計或示意}}</figcaption></figure>
+  <h3>頁面清單與進度</h3>
+  <div class="table"><table>
+    <thead><tr><th scope="col">頁面</th><th scope="col">頁面任務</th><th scope="col">設計進度</th></tr></thead>
+    <tbody><tr><th scope="row">{{頁面}}</th><td>{{任務}}</td><td>{{各裝置的狀態}}</td></tr></tbody>
+  </table></div>
+  <h3>例外狀態</h3>
+  <div class="table"><table>
+    <thead><tr><th scope="col">狀態</th><th scope="col">畫面處理</th></tr></thead>
+    <tbody><tr><th scope="row">{{查無結果等}}</th><td>{{處理方式}}</td></tr></tbody>
+  </table></div>
+</section>
+
+<section>
+  <h2>6. 設計規範</h2>
+  <!-- 沒有品牌色時刪除色票表，改寫風格方向與待確認事項 -->
+  <h3>色系</h3>
+  <p>{{主色、輔色與風格方向}}</p>
+  <div class="table"><table>
+    <thead><tr><th scope="col">Token</th><th scope="col">HEX</th><th scope="col">用途</th></tr></thead>
+    <tbody><tr><th scope="row"><span class="sw" style="background:var(--c-example)"></span>{{Token}}</th><td>{{HEX}}</td><td>{{用途與限制}}</td></tr></tbody>
+  </table></div>
+  <h3>插畫與圖像風格</h3>
+  <ul><li><strong>{{風格}}：</strong>{{特徵、使用位置與不使用的位置}}</li></ul>
+</section>
+
+<section>
+  <h2>7. 時程與待確認事項</h2>
+  <h3>設計工時預估</h3>
+  <p>{{人數、裝置、修改輪數、是否含開發}}。這是規劃用的預估，不是實際紀錄。</p>
+  <div class="table"><table id="hours">
+    <thead><tr><th scope="col">工作項目</th><th scope="col">預估小時</th><th scope="col">目前進度</th><th scope="col">實際小時</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">{{項目}}</th><td>{{低–高}}</td><td>{{進度}}</td><td>待填</td></tr>
+      <tr class="sum"><th scope="row">合計</th><td>{{低–高}} 小時</td><td>約 {{低–高}} 個工作天（每天 8 小時）</td><td>待填</td></tr>
+    </tbody>
+  </table></div>
+  <h3>需要決定的事項</h3>
+  <div class="table"><table>
+    <thead><tr><th scope="col">事項</th><th scope="col">目前狀況</th><th scope="col">建議</th></tr></thead>
+    <tbody><tr><th scope="row">{{事項}}</th><td>{{狀況}}</td><td>{{建議}}</td></tr></tbody>
+  </table></div>
+  <h3>風險與待驗證</h3>
+  <ul><li>{{會影響設計決定的風險}}</li></ul>
+</section>
+</main>
+</body>
+</html>

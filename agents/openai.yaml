@@ -1,7 +1,7 @@
 interface:
-  display_name: Problem Definition｜產品問題定義與設計方向
-  short_description: 逐題釐清需求，依 CI 或參考圖提案 UI 配色，並排比較原創畫面
-  default_prompt: 請使用 $problem-definition 引導我從零定義產品問題，每次只問一題並附建議答案，依 CI 或風格參考提出配色，收斂後再用原創示意圖比較設計方向。
+  display_name: Problem Definition｜產品需求定義與設計方向
+  short_description: 逐題釐清需求，產出設計方向、網站架構、優化項目與工時的產品需求定義文件
+  default_prompt: 請使用 $problem-definition 引導我從零定義產品需求，先讀我提供的資料，每次只問一題並附建議答案，收斂後產出幫助設計師決定方向的產品需求定義文件。
   icon_small: assets/icon.svg
   icon_large: assets/icon.svg
 policy:
